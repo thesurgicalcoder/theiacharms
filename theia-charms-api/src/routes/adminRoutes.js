@@ -7,7 +7,8 @@ const b = require('../controllers/bannerController');
 const u = require('../controllers/authController');
 const a = require('../controllers/adminController');
 const imp = require('../controllers/importController');
-const { importLimiter } = require('../middlewares/rateLimiter');
+const { importLimiter, aiLimiter } = require('../middlewares/rateLimiter');
+const env = require('../config/env');
 
 router.use(authenticate); // every admin route needs a valid token (any role = read access)
 
@@ -21,9 +22,11 @@ router.put('/products/:id', requireAdminOrAbove, p.updateProduct);
 router.patch('/products/:id/status', requireManagerOrAbove, p.updateStatus);
 router.delete('/products/:id', requireAdminOrAbove, p.deleteProduct);
 router.post('/products/:id/duplicate', requireAdminOrAbove, p.duplicateProduct);
-router.post('/upload', requireManagerOrAbove, upload.array('images', 5), a.upload);
+router.post('/upload', requireManagerOrAbove, upload.array('images', env.maxImages), a.upload);
 
 // AI import from PDF / photos (owner, admin, manager)
+router.post('/ai/describe', requireManagerOrAbove, aiLimiter, a.aiDescribe);
+router.post('/ai/describe-files', requireManagerOrAbove, aiLimiter, upload.array('images', 3), a.aiDescribeFiles);
 router.get('/import/status', requireManagerOrAbove, imp.status);
 router.post('/import/analyze', requireManagerOrAbove, importLimiter, upload.array('pages', 5), imp.analyze);
 router.post('/import/confirm', requireManagerOrAbove, imp.confirm);

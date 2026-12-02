@@ -17,12 +17,12 @@ const SAMPLE = [
 ];
 
 (async () => {
-  db.connect();
+  await db.connect();
   await bootstrap();
-  if (products.count()) { console.log('[seed] Products already exist - skipping sample products.'); return; }
+  if (await products.count()) { console.log('[seed] Products already exist - skipping sample products.'); return; }
   for (const { cat, ...p } of SAMPLE) {
-    const c = categories.bySlugOrName(cat);
-    products.create({ ...p, category: c._id, categoryName: c.name, isSoldOut: p.stock === 0, isNewArrival: true });
+    const c = await categories.bySlugOrName(cat);
+    await products.create({ ...p, category: c._id, categoryName: c.name, isSoldOut: p.stock === 0, isNewArrival: true });
   }
   console.log(`[seed] ${SAMPLE.length} sample products created`);
 })().catch((e) => { console.error('[seed] failed:', e.message); process.exitCode = 1; }).finally(() => db.close());

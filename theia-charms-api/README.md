@@ -6,18 +6,17 @@ Node 20+ · Express · **SQLite** (no database server to install) · JWT + bcryp
 ## Run locally
 ```bash
 npm install
-cp .env.example .env        # set INITIAL_OWNER_EMAIL / INITIAL_OWNER_PASSWORD / WHATSAPP_PHONE
+cp .env.example .env        # set INITIAL_OWNER_EMAIL / INITIAL_OWNER_PASSWORD (10+ chars)
 npm run dev                 # http://localhost:5000/api/health
 npm run seed                # optional: 8 sample products
 ```
-On first start the API creates `./data/theia.db`, the 8 default categories and the owner login from `.env`. Nothing else to install.
-
-**SQLite driver:** uses Node's built-in `node:sqlite` (Node 22.13+ / 24 LTS — recommended). On older Node it falls back to `better-sqlite3` (installed by `npm install`). Node prints an "ExperimentalWarning" for the built-in driver; it is harmless.
+Locally the database is a plain file (`./data/theia.db`) and photos go to `./uploads`. In **production** the API refuses to start unless a Turso database, a Cloudinary account, a JWT secret and CORS origins are configured (free hosting erases local files). See `.env.example`.
 
 ## Data & photos
-- Database: one file, `./data/theia.db` (`SQLITE_PATH` to move it). **Back it up** by copying `data/` and `uploads/`.
-- Photos: saved in `./uploads` and served at `/uploads/...` — no account needed. Set the three `CLOUDINARY_*` variables to use Cloudinary instead (recommended when live).
-- `JWT_SECRET` may be empty in development (generated into `data/jwt.secret`); it is **required in production**.
+- Database: `@libsql/client` -> Turso in production (`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`), a local SQLite file in development.
+- Photos: Cloudinary. Replacing or removing a photo, or deleting a product, also deletes the photos from Cloudinary. Up to 6 photos per product.
+- Move existing local data to production once: `TURSO_DATABASE_URL=... TURSO_AUTH_TOKEN=... CLOUDINARY_*=... npm run migrate -- --from ./data/theia.db --uploads ./uploads` (add `--dry-run` first).
+- Public GET responses are cached in memory for 30 s and cleared on every admin change.
 
 ## Roles (RBAC)
 | Action | owner | admin | manager | viewer |
@@ -33,11 +32,13 @@ On first start the API creates `./data/theia.db`, the 8 default categories and t
 No public registration: only the owner creates accounts.
 
 ## Endpoints
+**Auth** also has `POST /api/auth/change-password` (own account).
+
 **Public** — `GET /api/products` (`q, category, collection, availability, minPrice, maxPrice, sort, page, limit`), `/products/highlights`, `/products/:TC-001|slug`, `/categories`, `/banners`, `/settings/public`, `/health`
 
 **Auth** — `POST /api/auth/login` (5 tries / 15 min), `GET /me`, `POST /forgot-password`, `POST /reset-password`
 
-**Admin** (Bearer token) — `GET /api/admin/dashboard`, `/products` (GET/POST/PUT/DELETE, `PATCH /:id/status`, `POST /:id/duplicate`), `POST /upload`, `GET /import/status`, `POST /import/analyze`, `POST /import/confirm`, `/categories`, `/banners`, `/users` (owner), `GET /logs`, `GET /export?format=xlsx|csv&filter=all|in_stock|sold_out`, `PUT /settings` (owner)
+**Admin** (Bearer token) — `GET /api/admin/dashboard`, `/products` (GET/POST/PUT/DELETE, `PATCH /:id/status`, `POST /:id/duplicate`), `POST /upload`, `GET /import/status`, `POST /ai/describe` and `/ai/describe-files` (name + description from photos; manager+), `POST /import/analyze`, `POST /import/confirm`, `/categories`, `/banners`, `/users` (owner), `GET /logs`, `GET /export?format=xlsx|csv&filter=all|in_stock|sold_out`, `PUT /settings` (owner)
 
 ## AI import (PDF -> products) — free
 Set `GEMINI_API_KEY` (free key from https://aistudio.google.com, no card) and optionally `GEMINI_MODEL`. The admin portal renders PDF pages in the browser and sends page images to `/import/analyze`; Gemini returns name, description, category (only from your existing categories), any printed price and a photo box. **Nothing is saved until the user reviews and presses Confirm & Add.**
@@ -49,5 +50,5 @@ Set `GEMINI_API_KEY` (free key from https://aistudio.google.com, no card) and op
 - **Forgot password:** no email service is wired in; the reset link is printed in the server log. The owner can also reset any password in Admin Users.
 - `stock <= 0` automatically marks a product Sold Out.
 
-## Deploy
-SQLite lives in a file, so the host needs a **persistent disk** (or use a VPS). On hosts with a temporary filesystem (e.g. free Render) the database and `uploads/` are wiped on every redeploy. Set `NODE_ENV=production`, a 32+ char `JWT_SECRET`, `CORS_ORIGIN=https://site,https://admin`, and point `SQLITE_PATH` / `UPLOAD_DIR` at the mounted disk (e.g. `/var/data/theia.db`). Use Cloudinary for photos. Health check: `/api/health`.
+## Deploy (free)
+Render free web service: Root Directory `theia-charms-api`, Build `npm install`, Start `npm start`, Health check `/api/health`. Environment variables: see `.env.example` (production needs Turso + Cloudinary + JWT_SECRET + CORS_ORIGIN + ADMIN_URL). A free Render service sleeps after 15 minutes without traffic and takes about a minute to wake.

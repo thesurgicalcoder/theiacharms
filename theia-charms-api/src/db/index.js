@@ -1,16 +1,10 @@
-// SQLite access layer. Uses Node's built-in `node:sqlite` (Node 22.13+/24) and falls back to `better-sqlite3`.
+// Database access layer on @libsql/client: Turso (libsql://...) in production, a local SQLite file (file:...) in development.
 const fs = require('fs');
 const path = require('path');
+const { createClient } = require('@libsql/client');
 const env = require('../config/env');
 
-let db = null;
-const cache = new Map();
-
-function openDriver(file) {
-  try { const { DatabaseSync } = require('node:sqlite'); return new DatabaseSync(file); } catch { /* try fallback */ }
-  try { const Better = require('better-sqlite3'); return new Better(file); } catch { /* none */ }
-  throw new Error('No SQLite driver found. Install Node.js 24 LTS (SQLite is built in) or run "npm install" again so better-sqlite3 installs.');
-}
+let client = null;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, seq INTEGER NOT NULL DEFAULT 0);
@@ -42,32 +36,34 @@ CREATE TABLE IF NOT EXISTS activity_logs (
 CREATE INDEX IF NOT EXISTS idx_logs_time ON activity_logs(timestamp);
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
+exports.SCHEMA = SCHEMA;
 
 const norm = (v) => (v === undefined ? null : typeof v === 'boolean' ? (v ? 1 : 0) : v);
-const stmt = (sql) => {
-  let s = cache.get(sql);
-  if (!s) { s = db.prepare(sql); if (cache.size < 300) cache.set(sql, s); }
-  return s;
+const rowsOf = (rs) => rs.rows.map((r) => Object.fromEntries(rs.columns.map((c, i) => [c, r[i]])));
+const bind = (ex) => ({
+  async run(sql, p = []) { const rs = await ex.execute({ sql, args: p.map(norm) }); return { changes: rs.rowsAffected, lastInsertRowid: rs.lastInsertRowid == null ? null : Number(rs.lastInsertRowid) }; },
+  async get(sql, p = []) { return rowsOf(await ex.execute({ sql, args: p.map(norm) }))[0]; },
+  async all(sql, p = []) { return rowsOf(await ex.execute({ sql, args: p.map(norm) })); },
+});
+
+exports.connect = async function connect() {
+  if (client) return client;
+  if (env.databaseUrl.startsWith('file:') && !env.databaseUrl.includes(':memory:')) fs.mkdirSync(path.dirname(path.resolve(env.databaseUrl.slice(5))), { recursive: true });
+  client = createClient({ url: env.databaseUrl, authToken: env.databaseToken });
+  await client.executeMultiple(SCHEMA);
+  console.log(`[db] ready (${env.databaseUrl.startsWith('file:') ? env.databaseUrl : 'Turso'})`);
+  return client;
 };
-
-function connect() {
-  if (db) return db;
-  const file = env.sqlitePath === ':memory:' ? ':memory:' : path.resolve(env.sqlitePath);
-  if (file !== ':memory:') fs.mkdirSync(path.dirname(file), { recursive: true });
-  db = openDriver(file);
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
-  db.exec(SCHEMA);
-  console.log(`[db] SQLite ready (${file})`);
-  return db;
-}
-const run = (sql, p = []) => stmt(sql).run(...p.map(norm));
-const get = (sql, p = []) => stmt(sql).get(...p.map(norm));
-const all = (sql, p = []) => stmt(sql).all(...p.map(norm));
-function tx(fn) {
-  db.exec('BEGIN IMMEDIATE');
-  try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { try { db.exec('ROLLBACK'); } catch { /* already rolled back */ } throw e; }
-}
-const ping = () => { try { return get('SELECT 1 AS ok').ok === 1; } catch { return false; } };
-function close() { if (db) { try { db.close(); } catch { /* ignore */ } db = null; cache.clear(); } }
-
-module.exports = { connect, run, get, all, tx, ping, close, now: () => new Date().toISOString() };
+exports.run = (sql, p) => bind(client).run(sql, p);
+exports.get = (sql, p) => bind(client).get(sql, p);
+exports.all = (sql, p) => bind(client).all(sql, p);
+// many statements in ONE round trip, all or nothing: batch([{ sql, args }, ...])
+exports.batch = (stmts) => client.batch(stmts.map(({ sql, args = [] }) => ({ sql, args: args.map(norm) })), 'write');
+// tx(async (t) => { await t.run(...); ... }) - all or nothing
+exports.tx = async function tx(fn) {
+  const t = await client.transaction('write');
+  try { const r = await fn(bind(t)); await t.commit(); return r; } catch (e) { try { await t.rollback(); } catch { /* already rolled back */ } throw e; } finally { t.close(); }
+};
+exports.ping = async () => { try { return (await exports.get('SELECT 1 AS ok')).ok === 1; } catch { return false; } };
+exports.close = () => { if (client) { try { client.close(); } catch { /* ignore */ } client = null; } };
+exports.now = () => new Date().toISOString();

@@ -9,7 +9,7 @@ exports.authenticate = asyncHandler(async (req, _res, next) => {
   if (!token) throw new AppError('Bearer token missing or invalid', 401, 'UNAUTHORIZED');
   let payload;
   try { payload = verify(token); } catch { throw new AppError('Bearer token missing or invalid', 401, 'UNAUTHORIZED'); }
-  const user = users.byId(payload.userId);
+  const user = (await users.byId(payload.userId));
   if (!user || !user.isActive) throw new AppError('Account not found or deactivated', 401, 'UNAUTHORIZED');
   req.user = user;
   next();
