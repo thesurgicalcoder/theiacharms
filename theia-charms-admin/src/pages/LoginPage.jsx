@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../services/adminApi';
 import { ErrorBox } from '../components/ui';
 import { siteImage } from '../utils/images';
+import { API_CONFIGURED } from '../services/adminApi';
 
 export default function LoginPage() {
   const { user, login } = useAuth();
@@ -37,6 +38,7 @@ export default function LoginPage() {
       </div>
       <form onSubmit={submit} className="w-full max-w-md justify-self-center rounded-3xl border border-brand-gold/40 bg-white/95 p-8 shadow-xl">
         <div className="mb-6 text-center md:hidden">{emblem && <img src={emblem} alt="" className="mx-auto mb-2 h-16 w-16 object-contain" />}<p className="font-serif text-2xl tracking-[0.15em] text-brand-burgundy">THEIA CHARMS</p><p className="text-xs uppercase tracking-[0.3em] text-brand-gold">Admin Panel</p></div>
+        {!API_CONFIGURED && <ErrorBox error="This admin site is not connected to the API (VITE_API_BASE_URL is missing)." />}
         <ErrorBox error={err} />{msg && <p className="mb-4 rounded-xl bg-green-50 px-4 py-3 text-sm text-green-800">{msg}</p>}
         {mode !== 'reset' && <div className="mb-4"><label className="label" htmlFor="email">Email</label><input id="email" type="email" required autoComplete="username" className="input" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>}
         {mode !== 'forgot' && (

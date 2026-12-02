@@ -15,12 +15,11 @@ Login (+ forgot/reset password) · Dashboard (KPIs, recent products, status donu
 
 Menu items and buttons are hidden by role, but the **API enforces permissions** — hiding is cosmetic only.
 
-## Deploy (Vercel)
-Set `VITE_API_BASE_URL=https://<your-api>/api`. `vercel.json` adds SPA routing and security headers (no framing, HSTS). Add this origin to the API's `CORS_ORIGIN`. Image uploads go through the API (Cloudinary credentials live only on the API server).
+## Deploy (Cloudflare Pages, free)
+Root directory `theia-charms-admin`, build command `npm run build`, output `dist`. Set `VITE_API_BASE_URL=https://<your-api>.onrender.com/api` (it is baked in at build time - rebuild after changing it). `public/_redirects` handles page refreshes and `public/_headers` adds security headers (the CSP starts in report-only mode). Add this site's address to the API's `CORS_ORIGIN`.
 
-## Import from PDF
-Admin → *Import from PDF*: drop a PDF or photos of purchased items, then choose how products are found:
-- **AI (free Gemini key on the API)** — proposes name, category and photo crop for each product.
-- **Manual layout (no key needed)** — you say how many products are on a page (1, 2×2, 2×3, 3×3 …); the page is cut into equal parts.
-
-Then fix anything, set the selling price (bulk "Apply to selected" available) and press **Confirm & Add**. Nothing is saved before that. Crops are approximate: switch a card to *Whole page* or *Replace photo* when one is off.
+## New in this version
+- *Add Product*: add one picture that shows 2–6 styles of the item and split it into separate photos; **✨ Write name & description with AI** (free Gemini key on the API).
+- *Import from PDF*: for a grid layout choose whether each part is a different product or a different style of ONE item.
+- *Add Many Products*: add up to 50 products at once - drop many pictures (one row each, or one picture = several styles of one item), paste rows from Excel, set category/price for all, let AI write names, then save.
+- *My Account*: change your own password (10+ characters).

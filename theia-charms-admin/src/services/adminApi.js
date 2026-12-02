@@ -1,4 +1,6 @@
-const BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/$/, '');
+// Development falls back to the local API; a production build MUST have VITE_API_BASE_URL set (see .env.example).
+const BASE = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:5000/api' : '')).replace(/\/$/, '');
+export const API_CONFIGURED = Boolean(BASE);
 const KEY = 'tc_admin_token';
 
 export const tokenStore = {
@@ -8,6 +10,7 @@ export const tokenStore = {
 };
 
 async function request(path, { method = 'GET', body, form, blob } = {}) {
+  if (!BASE) throw new Error('This admin site is not connected to the API yet (VITE_API_BASE_URL is missing).');
   const headers = {};
   const token = tokenStore.get();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -18,7 +21,8 @@ async function request(path, { method = 'GET', body, form, blob } = {}) {
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 && !path.startsWith('/auth/login')) window.dispatchEvent(new Event('tc:unauthorized'));
-    const err = new Error(data.message || `Request failed (${res.status})`); err.status = res.status; throw err;
+    const why = data.message || (data.data?.failed?.length ? data.data.failed.map((f) => `${f.name || 'Item'}: ${f.error}`).join('; ') : '');
+    const err = new Error(why || `Request failed (${res.status})`); err.status = res.status; throw err;
   }
   return blob ? res : res.json();
 }
@@ -39,6 +43,9 @@ export const api = {
   deleteProduct: (id) => request(`/admin/products/${id}`, { method: 'DELETE' }),
   duplicateProduct: (id) => request(`/admin/products/${id}/duplicate`, { method: 'POST' }),
   upload: (files) => { const f = new FormData(); files.forEach((x) => f.append('images', x)); return request('/admin/upload', { method: 'POST', form: f }); },
+  changePassword: (currentPassword, newPassword) => request('/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } }),
+  aiDescribe: (imageUrls, hint) => request('/admin/ai/describe', { method: 'POST', body: { imageUrls, hint } }),
+  aiDescribeFiles: (blobs, hint) => { const f = new FormData(); blobs.forEach((b, i) => f.append('images', new File([b], `p${i}.jpg`, { type: 'image/jpeg' }))); if (hint) f.append('hint', hint); return request('/admin/ai/describe-files', { method: 'POST', form: f }); },
   importStatus: () => request('/admin/import/status'),
   analyzePages: (files) => { const f = new FormData(); files.forEach((x) => f.append('pages', x)); return request('/admin/import/analyze', { method: 'POST', form: f }); },
   confirmImport: (items) => request('/admin/import/confirm', { method: 'POST', body: { items } }),
@@ -53,7 +60,7 @@ export const api = {
   updateUser: (id, b) => request(`/admin/users/${id}`, { method: 'PATCH', body: b }),
   deleteUser: (id) => request(`/admin/users/${id}`, { method: 'DELETE' }),
   logs: (params) => request(`/admin/logs${qs(params)}`),
-  settings: () => fetch(`${BASE}/settings/public`).then((r) => r.json()),
+  settings: () => request('/settings/public'),
   saveSettings: (b) => request('/admin/settings', { method: 'PUT', body: b }),
   async download(params) {
     const res = await request(`/admin/export${qs(params)}`, { blob: true });

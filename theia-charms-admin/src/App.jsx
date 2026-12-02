@@ -14,6 +14,8 @@ import LogsPage from './pages/LogsPage';
 import ExportPage from './pages/ExportPage';
 import SettingsPage from './pages/SettingsPage';
 import ImportPage from './pages/ImportPage';
+import AccountPage from './pages/AccountPage';
+import BulkAddPage from './pages/BulkAddPage';
 
 // Hides pages the role cannot use (the API enforces the same rules server-side).
 function Guard({ perm, children }) {
@@ -33,6 +35,8 @@ export default function App() {
             <Route path="products" element={<ProductsPage />} />
             <Route path="products/new" element={<ProductFormPage />} />
             <Route path="products/:id" element={<ProductFormPage />} />
+            <Route path="account" element={<AccountPage />} />
+            <Route path="bulk" element={<Guard perm="import"><BulkAddPage /></Guard>} />
             <Route path="import" element={<Guard perm="import"><ImportPage /></Guard>} />
             <Route path="categories" element={<CategoriesPage />} />
             <Route path="banners" element={<BannersPage />} />

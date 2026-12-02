@@ -5,9 +5,9 @@ import { RoleBadge } from './ui';
 import { siteImage } from '../utils/images';
 
 const NAV = [
-  ['/', '📊', 'Dashboard', 'viewProducts', true], ['/products', '💎', 'Products', 'viewProducts'], ['/products/new', '➕', 'Add Product', 'editProducts'], ['/import', '📄', 'Import from PDF', 'import'],
+  ['/', '📊', 'Dashboard', 'viewProducts', true], ['/products', '💎', 'Products', 'viewProducts'], ['/products/new', '➕', 'Add Product', 'editProducts'], ['/bulk', '📋', 'Add Many Products', 'import'], ['/import', '📄', 'Import from PDF', 'import'],
   ['/categories', '🗂️', 'Categories', 'viewProducts'], ['/banners', '🖼️', 'Banners', 'viewProducts'], ['/users', '👥', 'Admin Users', 'users'],
-  ['/logs', '📜', 'Activity Logs', 'logs'], ['/export', '📥', 'Export Centre', 'export'], ['/settings', '⚙️', 'Settings', 'settings'],
+  ['/logs', '📜', 'Activity Logs', 'logs'], ['/export', '📥', 'Export Centre', 'export'], ['/settings', '⚙️', 'Settings', 'settings'], ['/account', '🔑', 'My Account', 'viewProducts'],
 ];
 
 export default function AdminLayout() {
@@ -30,7 +30,7 @@ export default function AdminLayout() {
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#EBD9D3] bg-brand-cream/95 px-4 py-3 backdrop-blur lg:px-8">
           <button onClick={() => setOpen((o) => !o)} className="rounded-lg p-2 text-xl lg:hidden" aria-label="Menu">☰</button>
           <p className="hidden text-sm text-brand-dark/60 lg:block">Welcome back, <b className="text-brand-burgundy">{user.name}</b></p>
-          <div className="flex items-center gap-3"><RoleBadge role={user.role} /><span className="hidden text-sm sm:block">{user.email}</span></div>
+          <div className="flex items-center gap-3"><RoleBadge role={user.role} /><NavLink to="/account" className="hidden text-sm text-brand-burgundy hover:underline sm:block" title="My account">{user.email}</NavLink></div>
         </header>
         <main className="p-4 lg:p-8"><Outlet /></main>
       </div>
