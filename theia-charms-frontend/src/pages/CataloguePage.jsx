@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useCatalog } from '../context/CatalogContext';
 import ProductGrid from '../components/product/ProductGrid';
+import CatalogStatus from '../components/common/CatalogStatus';
 
 const FLAG = { new: 'isNewArrival', featured: 'isFeatured', festive: 'isFestive', budget: 'isBudget', minimal: 'isMinimal', gift: 'isGift', daily: 'isDailyWear' };
 const TITLES = { new: 'New Arrivals', festive: 'Festive Collection', minimal: 'Minimal Collection', gift: 'Gift Collection', daily: 'Daily Wear', budget: 'Budget Friendly', featured: 'Featured' };
@@ -13,7 +14,7 @@ const SORT = {
 };
 
 export default function CataloguePage() {
-  const { products, categories, loading } = useCatalog();
+  const { products, categories } = useCatalog();
   const [params, setParams] = useSearchParams();
   const q = params.get('q') || '';
   const category = params.get('category') || '';
@@ -58,7 +59,7 @@ export default function CataloguePage() {
       </div>
 
       <div className="mt-8">
-        {loading ? <p className="py-20 text-center text-brand-dark/60">Loading our collection…</p>
+        {!products.length ? <CatalogStatus />
           : list.length ? <ProductGrid products={list} />
           : <p className="py-20 text-center text-brand-dark/60">No pieces match your search. Try clearing the filters.</p>}
       </div>

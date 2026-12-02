@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useCatalog } from '../../context/CatalogContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -26,13 +26,15 @@ export default function Navbar() {
   const { count } = useWishlist();
   const { setWishlistOpen } = useUI();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => { const f = () => setScrolled(window.scrollY > 8); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
   const [searching, setSearching] = useState(false);
   const [q, setQ] = useState('');
   const nav = useNavigate();
   const submit = (e) => { e.preventDefault(); nav(`/catalogue?q=${encodeURIComponent(q)}`); setSearching(false); setOpen(false); };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-brand-gold/20 bg-brand-cream/95 backdrop-blur">
+    <header className={`sticky top-0 z-40 border-b border-brand-gold/20 bg-brand-cream/95 backdrop-blur transition-shadow duration-300 ${scrolled ? 'shadow-md' : ''}`}>
       <div className="section flex h-16 items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2.5 leading-tight" onClick={() => setOpen(false)}>
           {siteImage('favicon') && <img src={siteImage('favicon')} alt="" className="h-11 w-11 object-contain" />}

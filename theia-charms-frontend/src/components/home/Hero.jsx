@@ -9,12 +9,12 @@ function DefaultSlide() {
   const desktop = siteImage('hero-desktop'); const mobile = siteImage('hero-mobile');
   const phone = mobile || desktop;
   return (
-    <div className="relative bg-gradient-to-br from-brand-blush to-brand-cream">
-      {desktop && <img src={desktop} alt="" className="absolute inset-0 hidden h-full w-full object-cover object-right md:block" />}
+    <div className="relative overflow-hidden bg-gradient-to-br from-brand-blush to-brand-cream">
+      {desktop && <img src={desktop} alt="" className="absolute inset-0 hidden h-full w-full origin-right animate-kenburns object-cover object-right motion-reduce:animate-none md:block" />}
       <div className="absolute inset-y-0 left-0 hidden w-3/5 bg-gradient-to-r from-brand-blush/85 via-brand-blush/35 to-transparent md:block" />
       <div className="relative mx-auto grid max-w-[1600px] md:min-h-[440px] md:grid-cols-[46%_1fr] lg:min-h-[500px]">
         {phone && <img src={phone} alt="THEIA CHARMS accessories" className={`max-h-[480px] w-full object-cover md:hidden ${mobile ? 'aspect-[4/5]' : 'aspect-[4/3] object-right'}`} />}
-        <div className="flex flex-col justify-center px-6 py-8 text-center md:px-10 md:py-12 md:text-left lg:px-16">
+        <div className="flex animate-heroIn flex-col justify-center px-6 py-8 text-center motion-reduce:animate-none md:px-10 md:py-12 md:text-left lg:px-16">
           <h1 className="font-serif text-4xl italic leading-tight text-brand-dark sm:text-5xl lg:text-6xl">Trendy Accessories <br className="hidden md:block" />for <span className="font-semibold text-brand-burgundy">Every You!</span> <span className="not-italic">♡</span></h1>
           <p className="mt-4 text-sm tracking-wide text-brand-dark/80">{CATS_LINE}</p>
           <div className="mt-6"><Link to="/catalogue" className="btn-primary">Explore Collection →</Link></div>
