@@ -10,7 +10,9 @@ const { publicCache, clearCacheOnWrite } = require('./middlewares/cache');
 const { notFound, errorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
-app.set('trust proxy', 1); // behind Render's proxy: correct client IPs for rate limiting
+// Behind Render's proxy: how many proxy hops to trust when reading the visitor's real IP (needed for rate limiting). Verify with /api/health?whoami=1
+const hops = process.env.TRUST_PROXY !== undefined && process.env.TRUST_PROXY !== '' && Number.isInteger(Number(process.env.TRUST_PROXY)) ? Number(process.env.TRUST_PROXY) : 1;
+app.set('trust proxy', hops);
 // photos are loaded from other origins (the websites), so allow cross-origin embedding
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({
@@ -21,9 +23,12 @@ app.use(express.json({ limit: '1mb' }));
 if (!env.isProd) app.use(morgan('dev'));
 
 if (!env.isProd) app.use('/uploads', express.static(env.uploadDir, { maxAge: '7d', index: false, dotfiles: 'ignore' })); // local photos (development only)
-app.get('/api/health', async (_req, res) => {
+app.get('/api/health', async (req, res) => {
   const ok = await db.ping();
-  res.status(ok ? 200 : 503).json({ status: ok ? 'ok' : 'degraded', timestamp: new Date().toISOString() });
+  const body = { status: ok ? 'ok' : 'degraded', timestamp: new Date().toISOString() };
+  // /api/health?whoami=1 shows only YOUR OWN address as the server sees it - used once after deploying to check the proxy setting
+  if (req.query.whoami === '1') body.client = { ip: req.ip, forwardedHops: String(req.headers['x-forwarded-for'] || '').split(',').filter(Boolean).length, trustProxy: hops };
+  res.status(ok ? 200 : 503).json(body);
 });
 
 app.use('/api/auth', require('./routes/authRoutes'));

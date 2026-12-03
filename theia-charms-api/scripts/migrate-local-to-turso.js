@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // One-time copy of your LOCAL data (SQLite file + ./uploads photos) into the production database (Turso) and Cloudinary.
-//   TURSO_DATABASE_URL=libsql://...  TURSO_AUTH_TOKEN=...  CLOUDINARY_*=...  node scripts/migrate-local-to-turso.js --from ./data/theia.db --uploads ./uploads
+//   npm run migrate -- --env .env.production --from ./data/theia.db --uploads ./uploads --dry-run
+//   (.env.production = a file on YOUR computer holding TURSO_DATABASE_URL, TURSO_AUTH_TOKEN and CLOUDINARY_* - never commit it)
 // Add --dry-run to only report. Add --force to import even if the target already has products.
-require('dotenv').config();
+{ const k = process.argv.indexOf('--env'); require('dotenv').config(k > -1 ? { path: process.argv[k + 1] } : {}); } // --env .env.production
 const path = require('path');
 const fs = require('fs');
 const { createClient } = require('@libsql/client');

@@ -13,7 +13,8 @@
     "seed": "node src/seed/seed.js",
     "seed:admin": "node src/seed/seedAdmin.js",
     "migrate": "node scripts/migrate-local-to-turso.js",
-    "check-cloudinary": "node scripts/check-cloudinary.js"
+    "check-cloudinary": "node scripts/check-cloudinary.js",
+    "check-db": "node scripts/check-db.js"
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",
