@@ -1,0 +1,26 @@
+# ===== THEIA CHARMS - root .gitignore (rename to .gitignore) =====
+
+# dependencies and build output
+node_modules/
+dist/
+
+# SECRETS - never commit these
+.env
+.env.*
+!.env.example
+
+# local data of the API (database file, photos saved locally, dev secret). Anchored on purpose:
+# a bare "data/" would also hide theia-charms-frontend/src/data (the sample data file the site needs).
+/theia-charms-api/data/
+/theia-charms-api/uploads/
+
+# tool / editor / OS leftovers
+.venv/
+__pycache__/
+.agent/
+.agents/
+.gemini/
+.gsd/
+*.log
+.DS_Store
+Thumbs.db

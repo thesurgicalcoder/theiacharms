@@ -15,7 +15,7 @@ build/
 # Environment files (should not be committed)
 .env
 *.env
-
+.env.production
 # OS generated files
 Thumbs.db
 .DS_Store
