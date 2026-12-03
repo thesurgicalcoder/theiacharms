@@ -15,8 +15,8 @@ export const SAMPLE_PRODUCTS = [
 const C = (name, icon, i) => ({ _id: name, name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), icon, displayOrder: i });
 export const SAMPLE_CATEGORIES = [['Earrings', '💎'], ['Pendants', '💛'], ['Bracelets', '🌿'], ['Rings', '💍'], ['Hair Accessories', '🎀'], ['Hair Clips', '📎'], ['Keychains', '🔑'], ['More', '✨']].map(([n, i], k) => C(n, i, k));
 export const SAMPLE_SETTINGS = {
-  whatsappPhone: import.meta.env.VITE_WHATSAPP_PHONE || '919876543210',
+  whatsappPhone: import.meta.env.VITE_WHATSAPP_PHONE || '919257974258',
   brandName: 'THEIA CHARMS', tagline: 'Little Charms, Big Smiles',
-  announcement: '★ New Arrivals Every Week | 📷 Follow Us on Instagram | 💬 Enquire on WhatsApp',
-  instagramUrl: '', address: 'Bamda Colony, Subhash Chowk, Bayana', email: '',
+  announcement: '★ New Arrivals Every Week ★ | Follow Us on Instagram | Enquire on WhatsApp',
+  instagramUrl: '', address: 'Vijay Colony, Station Road, Bajariya, Bayana', email: '',
 };
