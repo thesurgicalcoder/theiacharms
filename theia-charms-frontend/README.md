@@ -15,10 +15,8 @@ Homepage (hero carousel, trust strip, categories, festive banner, new arrivals, 
 
 The WhatsApp number is read from the API (editable in Admin → Settings); `VITE_WHATSAPP_PHONE` is only a fallback.
 
-## Deploy (Cloudflare Pages, free)
-Root directory `theia-charms-frontend`, build command `npm run build`, output `dist`, and set `VITE_API_URL=https://<your-api>.onrender.com/api` (baked in at build time - rebuild after changing it) and `VITE_SITE_URL=https://<this-site>`. `public/_redirects` handles page refreshes, `public/_headers` adds security headers (CSP starts in report-only mode). Add this site's address to the API's `CORS_ORIGIN`.
-
-A production build never shows sample products: if the API is unreachable it shows a retry message, and the last catalogue a visitor saw is cached in their browser. The free API server needs up to a minute to wake after being idle - visitors see a friendly "waking up" notice.
+## Deploy (Cloudflare Workers static assets, free)
+Create a Workers project from the GitHub repo: Root directory `theia-charms-frontend`, Build command `npm run build`, Deploy command `npx wrangler deploy`, project name **`theiacharms`** (must match `name` in `wrangler.jsonc`). Under *Build variables and secrets* set `VITE_API_URL=https://<your-api>.onrender.com/api` and `NODE_VERSION=22` - build variables are baked in at build time, so redeploy after changing them. `wrangler.jsonc` makes every page address open the app (no blank page on refresh); `public/_headers` adds security headers (the CSP starts in report-only mode). Add this site's address to the API's `CORS_ORIGIN`.
 
 ## Pictures (public/images)
 The site picks pictures up by name, with any extension (.png, .jpg, .webp): `logo`, `favicon` (emblem only, transparent), `hero-desktop`, `hero-mobile`, `cat-<category-slug>` (e.g. `cat-earrings`), `festive-banner`, `col-minimal|festive|gift|daily`, `our-story`, `floral-left`, `floral-right`, `og-share`.
