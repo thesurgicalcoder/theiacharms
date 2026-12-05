@@ -15,8 +15,8 @@ Login (+ forgot/reset password) · Dashboard (KPIs, recent products, status donu
 
 Menu items and buttons are hidden by role, but the **API enforces permissions** — hiding is cosmetic only.
 
-## Deploy (Cloudflare Pages, free)
-Root directory `theia-charms-admin`, build command `npm run build`, output `dist`. Set `VITE_API_BASE_URL=https://<your-api>.onrender.com/api` (it is baked in at build time - rebuild after changing it). `public/_redirects` handles page refreshes and `public/_headers` adds security headers (the CSP starts in report-only mode). Add this site's address to the API's `CORS_ORIGIN`.
+## Deploy (Cloudflare Workers static assets, free)
+Create a Workers project from the GitHub repo: Root directory `theia-charms-admin`, Build command `npm run build`, Deploy command `npx wrangler deploy`, project name **`theiacharms-admin`** (must match `name` in `wrangler.jsonc`). Under *Build variables and secrets* set `VITE_API_BASE_URL=https://<your-api>.onrender.com/api` and `NODE_VERSION=22` - build variables are baked in at build time, so redeploy after changing them. `wrangler.jsonc` makes every page address open the app (no blank page on refresh); `public/_headers` adds security headers (the CSP starts in report-only mode). Add this site's address to the API's `CORS_ORIGIN`.
 
 ## New in this version
 - *Add Product*: add one picture that shows 2–6 styles of the item and split it into separate photos; **✨ Write name & description with AI** (free Gemini key on the API).
