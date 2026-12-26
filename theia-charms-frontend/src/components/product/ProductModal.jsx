@@ -28,11 +28,11 @@ export default function ProductModal() {
   const saved = has(product.productId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-brand-deepwine/60 p-0 backdrop-blur-sm sm:items-center sm:p-6" onClick={closeProduct} role="dialog" aria-modal="true" aria-label={product.name}>
-      <div onClick={(e) => e.stopPropagation()} className="relative grid max-h-[92vh] w-full max-w-4xl animate-fadeUp overflow-y-auto rounded-t-3xl bg-brand-cream sm:grid-cols-2 sm:rounded-3xl">
+    <div className="fixed inset-0 z-50 flex animate-fadeIn items-end justify-center bg-brand-deepwine/60 p-0 backdrop-blur-sm sm:items-center sm:p-6" onClick={closeProduct} role="dialog" aria-modal="true" aria-label={product.name}>
+      <div onClick={(e) => e.stopPropagation()} className="relative grid max-h-[92vh] w-full max-w-4xl animate-fadeUp overflow-y-auto overflow-x-hidden rounded-t-3xl bg-brand-cream sm:grid-cols-2 sm:rounded-3xl">
         <button onClick={closeProduct} aria-label="Close" className="absolute right-3 top-3 z-10 h-9 w-9 rounded-full bg-white/90 shadow">✕</button>
 
-        <div className="p-4 sm:p-6">
+        <div className="min-w-0 p-4 sm:p-6">
           <div className="aspect-square overflow-hidden rounded-2xl border border-brand-gold/30">
             <ProductImage product={product} src={images[idx]?.url} width={900} />
           </div>
@@ -47,7 +47,7 @@ export default function ProductModal() {
           )}
         </div>
 
-        <div className="flex flex-col p-5 sm:p-8">
+        <div className="flex min-w-0 flex-col p-5 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded bg-brand-blush px-2 py-0.5 font-mono text-[11px] text-brand-burgundy">{product.productId}</span>
             <span className="rounded-full border border-brand-gold px-2.5 py-0.5 text-[11px] text-brand-gold">{product.categoryName}</span>
@@ -60,7 +60,7 @@ export default function ProductModal() {
 
           <div className="mt-auto space-y-2.5 pt-6">
             <a href={productEnquiryUrl(product, settings?.whatsappPhone)} target="_blank" rel="noopener noreferrer" onClick={() => notify('Opening WhatsApp…')}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-burgundy px-5 py-3.5 text-sm font-medium text-white ring-1 ring-brand-gold hover:bg-brand-wine">
+              className="btn-primary w-full py-3.5">
               <WhatsAppIcon className="h-5 w-5" /> {product.isSoldOut ? 'Notify me on WhatsApp' : 'Enquire on WhatsApp'}
             </a>
             <button onClick={() => notify(toggle(product.productId) ? '♥ Added to wishlist' : 'Removed from wishlist')} className="btn-outline w-full">{saved ? '❤️ Saved to wishlist' : '🤍 Save to wishlist'}</button>

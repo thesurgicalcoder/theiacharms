@@ -32,7 +32,7 @@ const env = {
   corsOrigins: (process.env.CORS_ORIGIN || (isProd ? '' : 'http://localhost:5173,http://localhost:5174')).split(',').map(origin).filter(Boolean),
   jwtSecret: jwtSecret(),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  whatsappPhone: process.env.WHATSAPP_PHONE || '919876543210',
+  whatsappPhone: process.env.WHATSAPP_PHONE || '919257974258',
   adminUrl: origin(process.env.ADMIN_URL || (isProd ? '' : 'http://localhost:5174')),
   cloudinary: { cloudName: process.env.CLOUDINARY_CLOUD_NAME, apiKey: process.env.CLOUDINARY_API_KEY, apiSecret: process.env.CLOUDINARY_API_SECRET },
   gemini: { key: process.env.GEMINI_API_KEY, model: process.env.GEMINI_MODEL || 'gemini-2.5-flash-lite' },

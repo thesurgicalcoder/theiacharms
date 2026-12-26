@@ -33,7 +33,7 @@ export default function CataloguePage() {
       .sort(SORT[sort] || SORT.featured);
   }, [products, categories, q, category, collection, availability, sort]);
 
-  const pill = (active) => `whitespace-nowrap rounded-full border px-4 py-1.5 text-sm transition ${active ? 'border-brand-burgundy bg-brand-burgundy text-white' : 'border-brand-gold/50 bg-white hover:bg-brand-blush'}`;
+  const pill = (active) => `btn-fill whitespace-nowrap rounded-full border px-4 py-1.5 text-sm ${active ? 'border-brand-burgundy bg-brand-burgundy text-white hover:text-brand-deepwine' : 'border-brand-gold/50 bg-white hover:border-brand-burgundy hover:text-white'}`;
   const field = 'rounded-full border border-brand-gold/40 bg-white px-4 py-2 text-sm outline-none focus:border-brand-burgundy';
 
   return (
@@ -42,15 +42,15 @@ export default function CataloguePage() {
 
       <div className="mt-8 space-y-4">
         <input value={q} onChange={(e) => set('q', e.target.value)} placeholder="Search by product name or code (e.g. Floral, TC-001)…" className={`${field} w-full`} aria-label="Search products" />
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-          <button onClick={() => set('category', '')} className={pill(!category)}>All</button>
-          {categories.map((c) => <button key={c._id} onClick={() => set('category', c.slug)} className={pill(category === c.slug)}>{c.name}</button>)}
+        <div className="flex flex-wrap gap-2 pb-1">
+          <button onClick={() => set('category', '')} className={pill(!category)} style={{ '--btn-fill': !category ? '#DFBD7E' : '#6B1028' }}>All</button>
+          {categories.map((c) => <button key={c._id} onClick={() => set('category', c.slug)} className={pill(category === c.slug)} style={{ '--btn-fill': category === c.slug ? '#DFBD7E' : '#6B1028' }}>{c.name}</button>)}
         </div>
-        <div className="flex flex-wrap gap-3">
-          <select value={availability} onChange={(e) => set('availability', e.target.value)} className={field} aria-label="Availability">
+        <div className="flex flex-wrap items-center gap-3">
+          <select value={availability} onChange={(e) => set('availability', e.target.value)} className={`${field} max-w-full`} aria-label="Availability">
             <option value="all">All items</option><option value="available">Available only</option><option value="sold_out">Sold out</option>
           </select>
-          <select value={sort} onChange={(e) => set('sort', e.target.value)} className={field} aria-label="Sort">
+          <select value={sort} onChange={(e) => set('sort', e.target.value)} className={`${field} max-w-full`} aria-label="Sort">
             <option value="featured">Featured</option><option value="price_asc">Price: Low to High</option><option value="price_desc">Price: High to Low</option><option value="newest">Newest</option>
           </select>
           {(q || category || collection || availability !== 'all') && <button onClick={() => setParams({}, { replace: true })} className="text-sm text-brand-burgundy underline">Clear filters</button>}

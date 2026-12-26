@@ -3,7 +3,7 @@ import { loadCatalog, INITIAL_SETTINGS } from '../services/api';
 
 const Ctx = createContext(null);
 export const useCatalog = () => useContext(Ctx);
-const KEY = 'theia_catalog_v1';
+const KEY = 'theia_catalog_v3';
 
 function readCache() {
   try { const c = JSON.parse(localStorage.getItem(KEY)); return c?.data && Array.isArray(c.data.products) ? c.data : null; } catch { return null; }

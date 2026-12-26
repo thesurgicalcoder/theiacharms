@@ -7,8 +7,8 @@ const settingSchema = new mongoose.Schema({
   brandName: { type: String, default: 'THEIA CHARMS' },
   tagline: { type: String, default: 'Little Charms, Big Smiles' },
   announcement: { type: String, default: '★ New Arrivals Every Week | 📷 Follow Us on Instagram | 💬 Enquire on WhatsApp' },
-  instagramUrl: { type: String, default: '' },
-  address: { type: String, default: 'Bamda Colony, Subhash Chowk, Bayana' },
+  instagramUrl: { type: String, default: 'https://www.instagram.com/twinklecollection.bayana' },
+  address: { type: String, default: 'Vijay Colony, Station Road, Bajariya, Bayana' },
   email: { type: String, default: '' },
 });
 

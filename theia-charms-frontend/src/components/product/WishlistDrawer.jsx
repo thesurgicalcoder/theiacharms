@@ -5,6 +5,7 @@ import { useCatalog } from '../../context/CatalogContext';
 import { formatPrice } from '../../utils/formatters';
 import { productEnquiryUrl } from '../../utils/whatsapp';
 import ProductImage from '../common/ProductImage';
+import EnquireIcon from '../common/EnquireIcon';
 
 export default function WishlistDrawer() {
   const { wishlistOpen, setWishlistOpen, openProduct } = useUI();
@@ -20,7 +21,7 @@ export default function WishlistDrawer() {
   const items = ids.map((id) => byId[id]).filter(Boolean); // silently drops products deleted by admin
 
   return (
-    <div className="fixed inset-0 z-50 bg-brand-deepwine/50" onClick={() => setWishlistOpen(false)}>
+    <div className="fixed inset-0 z-50 animate-fadeIn bg-brand-deepwine/50" onClick={() => setWishlistOpen(false)}>
       <aside onClick={(e) => e.stopPropagation()} className="absolute right-0 top-0 flex h-full w-full max-w-sm animate-slideIn flex-col bg-brand-cream shadow-2xl" aria-label="Wishlist">
         <div className="flex items-center justify-between border-b border-brand-gold/30 p-5">
           <h2 className="text-2xl text-brand-burgundy">My Wishlist <span className="text-base text-brand-gold">({items.length})</span></h2>
@@ -35,7 +36,7 @@ export default function WishlistDrawer() {
                 <p className="truncate font-serif">{p.name}</p>
                 <p className="text-sm text-brand-burgundy">{formatPrice(p.price)}{p.isSoldOut && <span className="ml-2 text-xs text-red-700">Sold out</span>}</p>
                 <div className="mt-2 flex items-center gap-3">
-                  <a href={productEnquiryUrl(p, settings?.whatsappPhone)} target="_blank" rel="noopener noreferrer" className="rounded-full bg-brand-burgundy px-3 py-1 text-xs text-white">💬 Enquire</a>
+                  <a href={productEnquiryUrl(p, settings?.whatsappPhone)} target="_blank" rel="noopener noreferrer" className="btn-fill inline-flex items-center gap-1.5 rounded-full bg-brand-burgundy px-3 py-1 text-xs text-white hover:text-brand-deepwine" style={{ '--btn-fill': '#DFBD7E' }}><EnquireIcon className="h-4 w-4" /> Enquire</a>
                   <button onClick={() => remove(p.productId)} className="text-xs text-brand-dark/50 hover:text-red-700">Remove</button>
                 </div>
               </div>

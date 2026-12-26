@@ -4,7 +4,7 @@ const env = require('../config/env');
 const defaults = () => ({
   whatsappPhone: env.whatsappPhone, brandName: 'THEIA CHARMS', tagline: 'Little Charms, Big Smiles',
   announcement: '★ New Arrivals Every Week | 📷 Follow Us on Instagram | 💬 Enquire on WhatsApp',
-  instagramUrl: '', address: 'Bamda Colony, Subhash Chowk, Bayana', email: '',
+  instagramUrl: 'https://www.instagram.com/twinklecollection.bayana', address: 'Vijay Colony, Station Road, Bajariya, Bayana', email: '',
 });
 exports.getPublic = async () => { const s = defaults(); for (const r of await all('SELECT key, value FROM settings')) if (r.key in s) s[r.key] = r.value; return s; };
 exports.update = async (patch) => {
